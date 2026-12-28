@@ -1,0 +1,519 @@
+/* ============================================================
+   juego.css — EL ASPECTO DEL PARCHÍS
+   ------------------------------------------------------------
+   El tablero es una rejilla de 19 x 19: casas de 8 x 8 en
+   las esquinas, brazos de 3 casillas de ancho (recorrido a
+   los lados, pasillo de color en el centro) y la meta de
+   3 x 3 en el centro. Su lado se calcula con --lado para
+   que encaje en el teléfono en vertical y en horizontal
+   sin cortes, igual que en la oca.
+
+   Los cuatro colores del parchís son fijos (amarillo, azul,
+   rojo y verde) en todos los temas, como en el tablero de
+   cartón: si cambiaran con el tema, dejaría de saberse de
+   quién es cada casa. El tema cambia el fondo y el panel.
+   ============================================================ */
+
+#tablero {
+  --lado: min(94vw, 56dvh, 560px);
+  --amarillo: #f5c518;
+  --azul: #2563eb;
+  --rojo: #dc2626;
+  --verde: #16a34a;
+}
+
+.marco-parchis {
+  position: relative; /* las fichas se colocan sobre él */
+  width: var(--lado);
+  height: var(--lado);
+  flex: none;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  background: #fefce8; /* crema de tablero de cartón */
+  overflow: hidden;
+}
+
+.rejilla-parchis {
+  display: grid;
+  grid-template-columns: repeat(19, 1fr);
+  grid-template-rows: repeat(19, 1fr);
+  width: 100%;
+  height: 100%;
+}
+
+/* --- Las casas de las esquinas --- */
+.casa {
+  position: relative;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+.casa-amarillo { background: #fef3c7; }
+.casa-azul     { background: #dbeafe; }
+.casa-rojo     { background: #fee2e2; }
+.casa-verde    { background: #dcfce7; }
+
+.rotulo-casa {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 4%;
+  text-align: center;
+  font-size: clamp(0.55rem, 2.6vw, 0.85rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: rgba(0, 0, 0, 0.55);
+  text-transform: uppercase;
+}
+
+/* --- La meta del centro, con los cuatro colores --- */
+.meta-centro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  background: conic-gradient(
+    var(--amarillo) 0deg 90deg,
+    var(--azul) 90deg 180deg,
+    var(--rojo) 180deg 270deg,
+    var(--verde) 270deg 360deg
+  );
+}
+.meta-centro span {
+  background: rgba(255, 255, 255, 0.9);
+  color: #1e293b;
+  font-size: clamp(0.5rem, 2.2vw, 0.75rem);
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+}
+
+/* --- Casillas del recorrido y de los pasillos --- */
+.casilla-parchis {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.numero-casilla {
+  font-size: clamp(0.42rem, 1.9vw, 0.68rem);
+  font-weight: 700;
+  color: rgba(30, 41, 59, 0.75);
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Seguros: fondo grisáceo y estrella, como en el cartón */
+.casilla-parchis.seguro { background: #e2e8f0; }
+.estrella-seguro {
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  font-size: clamp(0.4rem, 1.7vw, 0.6rem);
+  color: #b45309;
+  pointer-events: none;
+}
+
+/* Destino marcado mientras eliges ficha (tanda 14): anillo
+   interior dorado en la casilla a la que iría la ficha;
+   rojo si al caer comería a alguien. También vale para la
+   meta del centro y los pasillos. */
+.casilla-parchis.destino-posible,
+.meta-centro.destino-posible {
+  box-shadow: inset 0 0 0 3px #b45309, inset 0 0 0 5px #fde68a;
+  z-index: 1;
+}
+.casilla-parchis.destino-captura,
+.meta-centro.destino-captura {
+  box-shadow: inset 0 0 0 3px #991b1b, inset 0 0 0 5px #fecaca;
+}
+
+/* Salidas y pasillos, del color de su jugador */
+.salida-amarillo, .pasillo-amarillo { background: var(--amarillo); }
+.salida-azul,     .pasillo-azul     { background: var(--azul); }
+.salida-rojo,     .pasillo-rojo     { background: var(--rojo); }
+.salida-verde,    .pasillo-verde    { background: var(--verde); }
+.salida-azul .numero-casilla, .salida-rojo .numero-casilla,
+.salida-verde .numero-casilla { color: #ffffff; }
+
+/* --- Las fichas --- */
+.ficha-parchis {
+  position: absolute;
+  /* Una casilla mide 100/19 ≈ 5,26 % del tablero; la ficha
+     un poco menos, para que se vea la casilla debajo */
+  width: 4.7%;
+  height: 4.7%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45),
+              inset 0 -3px 5px rgba(0, 0, 0, 0.3);
+  color: #ffffff;
+  font-size: clamp(0.5rem, 2.4vw, 0.8rem);
+  font-weight: 800;
+  line-height: 1;
+  padding: 0;
+  cursor: default;
+  transition: left 0.18s ease, top 0.18s ease,
+              width 0.15s ease, height 0.15s ease;
+  z-index: 2;
+}
+.ficha-amarillo { background: var(--amarillo); color: #713f12; }
+.ficha-azul     { background: var(--azul); }
+.ficha-rojo     { background: var(--rojo); }
+.ficha-verde    { background: var(--verde); }
+
+/* La ficha que puedes mover ahora mismo: late y se toca.
+   Es más grande que su casilla a propósito, para acertar
+   con el dedo en el teléfono. */
+.ficha-parchis.puede-moverse {
+  cursor: pointer;
+  z-index: 3;
+  /* Crece un poco sobre su casilla: en un tablero de 19
+     casillas la ficha normal es pequeña para el dedo, y
+     la que hay que tocar debe ser la más fácil de acertar */
+  width: 6.2%;
+  height: 6.2%;
+  box-shadow: 0 0 0 3px #111827, 0 0 0 6px #fbbf24,
+              0 4px 8px rgba(0, 0, 0, 0.5);
+  animation: latido-ficha 0.8s ease-in-out infinite alternate;
+}
+@keyframes latido-ficha {
+  from { filter: brightness(1); }
+  to   { filter: brightness(1.35); }
+}
+/* Barrera: dos fichas del mismo color juntas llevan un
+   anillo oscuro bien visible, para ver de un vistazo por
+   dónde no se puede pasar. */
+.ficha-parchis.en-barrera {
+  box-shadow: 0 0 0 2px #111827, 0 0 0 4px #ffffff,
+              0 2px 5px rgba(0, 0, 0, 0.45),
+              inset 0 -3px 5px rgba(0, 0, 0, 0.3);
+}
+
+/* Última ficha movida (tanda 14): punto blanco en el centro
+   para seguir quién se ha movido entre turnos de máquina */
+.ficha-parchis.recien-movida::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Colores que no juegan en el 1 contra 1 local */
+.ficha-parchis.inactiva { opacity: 0.3; filter: grayscale(0.7); }
+.marcador-caja.inactiva { opacity: 0.55; }
+
+.ficha-parchis:focus-visible {
+  outline: 3px solid #111827;
+  outline-offset: 1px;
+}
+
+/* --- Panel lateral: marcador, turno y dado --- */
+.panel-lateral {
+  width: min(94vw, 540px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.marcador {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.marcador-caja {
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  padding: 6px 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.marcador-caja.de-turno {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 2px #fbbf24;
+}
+
+.marcador-nombre {
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.punto-ficha {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-right: 5px;
+  border: 1.5px solid #ffffff;
+  vertical-align: -1px;
+}
+.punto-amarillo { background: #f5c518; }
+.punto-azul     { background: #2563eb; }
+.punto-rojo     { background: #dc2626; }
+.punto-verde    { background: #16a34a; }
+
+.marcador-numero {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.marcador-detalle {
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+  white-space: nowrap;
+}
+
+.turno {
+  text-align: center;
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.mensaje {
+  text-align: center;
+  color: var(--texto-suave);
+  line-height: 1.35;
+  min-height: 2.7em; /* dos líneas reservadas: nada salta */
+}
+
+.zona-dado {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.zona-dado .boton { flex: 1; }
+
+.dado {
+  /* Es un botón (se puede tocar para tirar): sin el aspecto
+     de botón del navegador, solo el dado */
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  user-select: none;
+  -webkit-user-select: none;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  padding: 9px;
+  background: #f8fafc;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+  cursor: pointer;
+}
+.dado:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+/* Dado encendido solo cuando de verdad te toca tirar:
+   anillo dorado, como en la oca (tanda 11) */
+.dado:not(:disabled) {
+  box-shadow: 0 0 0 3px #fbbf24, 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+.dado:focus-visible {
+  outline: 3px solid var(--principal);
+  outline-offset: 2px;
+}
+.dado .punto {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #1e293b;
+  transform: scale(0);
+  transition: transform 0.08s ease;
+}
+.dado .punto.encendido { transform: scale(1); }
+
+.leyenda {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+  line-height: 1.4;
+}
+
+#tablero, .barra-partida {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ficha-parchis, .dado .punto, .marcador-caja {
+    transition: none;
+  }
+  .ficha-parchis.puede-moverse { animation: none; }
+  /* Los destinos y el punto de última movida se quedan:
+     son información, no movimiento */
+}
+
+/* Horizontal (teléfono tumbado): tablero a un lado medido
+   por el alto, panel al otro. Nada se corta: si el panel
+   no cabe, hace scroll por dentro. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #tablero {
+    --lado: min(calc(100dvh - 92px), calc(100vw - 330px), 540px);
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .panel-lateral {
+    width: min(330px, 44vw);
+    max-height: 100%;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .marcador { grid-template-columns: repeat(2, 1fr); }
+  .marcador-numero { font-size: 1.1rem; }
+  .mensaje { min-height: 2.7em; }
+  .dado { width: 54px; height: 54px; padding: 7px; }
+  .dado .punto { width: 9px; height: 9px; }
+}
+
+/* --- Ayuda para daltonismo (Ajustes) ---
+   Símbolo además de color en cada color: amarillo ●,
+   azul ▲, rojo ■, verde ◆. Los símbolos están siempre en
+   la página pero solo se enseñan con la ayuda activada
+   (data-daltonismo="si" en <html>), así se puede cambiar
+   en mitad de partida y vale al momento, en todos los temas. */
+.simbolo-ficha, .simbolo-casa, .marca-destino { display: none; }
+
+[data-daltonismo="si"] .simbolo-ficha {
+  display: inline;
+  font-size: 0.72em;
+  margin-right: 1px;
+}
+[data-daltonismo="si"] .ficha-parchis {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+[data-daltonismo="si"] .simbolo-casa { display: inline; }
+
+/* Marcador: el punto de color pasa a ser el símbolo */
+[data-daltonismo="si"] .punto-ficha {
+  background: transparent;
+  border: none;
+  width: auto;
+  height: auto;
+}
+[data-daltonismo="si"] .punto-amarillo::before { content: '●'; color: #f5c518; }
+[data-daltonismo="si"] .punto-azul::before     { content: '▲'; color: #2563eb; }
+[data-daltonismo="si"] .punto-rojo::before     { content: '■'; color: #dc2626; }
+[data-daltonismo="si"] .punto-verde::before    { content: '◆'; color: #16a34a; }
+
+/* Turno claro sin depender del color: ▶ y borde grueso */
+[data-daltonismo="si"] .marcador-caja.de-turno {
+  border: 3px solid var(--texto);
+  box-shadow: none;
+}
+[data-daltonismo="si"] .marcador-caja.de-turno .marcador-nombre::before {
+  content: '▶ ';
+  font-weight: 800;
+}
+
+/* Salidas y pasillos con el símbolo de su color, en una esquina */
+[data-daltonismo="si"] .salida-amarillo::before,
+[data-daltonismo="si"] .pasillo-amarillo::before { content: '●'; }
+[data-daltonismo="si"] .salida-azul::before,
+[data-daltonismo="si"] .pasillo-azul::before { content: '▲'; }
+[data-daltonismo="si"] .salida-rojo::before,
+[data-daltonismo="si"] .pasillo-rojo::before { content: '■'; }
+[data-daltonismo="si"] .salida-verde::before,
+[data-daltonismo="si"] .pasillo-verde::before { content: '◆'; }
+[data-daltonismo="si"] .casilla-parchis[class*="salida-"]::before,
+[data-daltonismo="si"] .casilla-parchis[class*="pasillo-"]::before {
+  position: absolute;
+  left: 1px;
+  top: -2px;
+  font-size: clamp(0.4rem, 1.7vw, 0.6rem);
+  color: rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+}
+[data-daltonismo="si"] .salida-azul::before,
+[data-daltonismo="si"] .pasillo-azul::before,
+[data-daltonismo="si"] .salida-rojo::before,
+[data-daltonismo="si"] .pasillo-rojo::before,
+[data-daltonismo="si"] .salida-verde::before,
+[data-daltonismo="si"] .pasillo-verde::before { color: #ffffff; }
+
+/* Seguros: la ★ se hace grande y con borde punteado */
+[data-daltonismo="si"] .casilla-parchis.seguro {
+  border: 2px dashed #111827;
+}
+[data-daltonismo="si"] .estrella-seguro {
+  font-size: clamp(0.55rem, 2.4vw, 0.85rem);
+  color: #111827;
+  font-weight: 800;
+}
+
+/* Destino sin depender del anillo dorado/rojo:
+   ◎ llega, ✕ comería, y bordes de distinta forma */
+[data-daltonismo="si"] .marca-destino {
+  display: block;
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  font-size: clamp(0.7rem, 3.4vw, 1.15rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #111827;
+  text-shadow: 0 0 3px #ffffff, 0 0 3px #ffffff;
+  pointer-events: none;
+  z-index: 2;
+}
+[data-daltonismo="si"] .marca-captura { color: #7f1d1d; }
+[data-daltonismo="si"] .casilla-parchis.destino-posible,
+[data-daltonismo="si"] .meta-centro.destino-posible {
+  box-shadow: inset 0 0 0 3px #111827;
+}
+[data-daltonismo="si"] .casilla-parchis.destino-captura,
+[data-daltonismo="si"] .meta-centro.destino-captura {
+  box-shadow: inset 0 0 0 2px #111827, inset 0 0 0 5px #ffffff,
+              inset 0 0 0 7px #111827;
+}
+
+/* Última ficha movida también con forma: rombo con borde,
+   no solo el punto blanco */
+[data-daltonismo="si"] .ficha-parchis.recien-movida::after {
+  border-radius: 0;
+  background: #ffffff;
+  border: 2px solid #111827;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* Ficha que se puede mover y barrera, con bordes de forma
+   distinta además del color y el tamaño */
+[data-daltonismo="si"] .ficha-parchis.puede-moverse {
+  outline: 3px dashed #111827;
+  outline-offset: 2px;
+}
+[data-daltonismo="si"] .ficha-parchis.en-barrera {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px #111827,
+              0 2px 5px rgba(0, 0, 0, 0.45);
+}
