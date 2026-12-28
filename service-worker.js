@@ -11,12 +11,12 @@
    nunca mezclada con archivos viejos.
    ============================================================ */
 
-// v6: guardado de partida (src/js/guardado.js y el botón
-// «Continuar partida» del menú), sobre la v5 de idiomas y
-// reglas como configuración. Al subir el número, los teléfonos
-// descargan la versión nueva entera en vez de mezclarla con la
-// copia vieja guardada.
-const CACHE_NAME = 'parchis-cache-v6';
+// v7: sentido contrario a las agujas del reloj y tablero
+// grande sin textos cortados en vertical ni en horizontal,
+// sobre la v6 del guardado de partida. Al subir el número,
+// los teléfonos descargan la versión nueva entera en vez de
+// mezclarla con la copia vieja guardada.
+const CACHE_NAME = 'parchis-cache-v7';
 
 // Todos los archivos del juego. Si añades un archivo nuevo
 // (un css, un js, una imagen), añádelo también a esta lista,

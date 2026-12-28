@@ -48,7 +48,12 @@ está listo para subir en cuanto exista su repositorio
   «Tablero de cartón» y «Mesa de madera»), manifest y service
   worker para jugar sin conexión, iconos SVG propios, online
   bloqueado «Próximamente» y diseño que encaja en vertical y en
-  horizontal sin cortes. El dado también se puede tocar para
+  horizontal sin cortes, con el tablero grande como protagonista
+  y las tarjetas de jugador compactas sin nombres cortados. Las
+  fichas avanzan en sentido contrario a las agujas del reloj,
+  como en el parchís español (amarillo arriba a la derecha,
+  azul arriba a la izquierda, rojo abajo a la izquierda y verde
+  abajo a la derecha). El dado también se puede tocar para
   tirar, y se enciende con anillo dorado cuando te toca.
 - **Guardado de partida (2026-12-29)**: la partida se guarda
   sola en el teléfono (`localStorage`, `src/js/guardado.js`,

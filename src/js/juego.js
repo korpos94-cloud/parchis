@@ -295,10 +295,10 @@
 
     // Las cuatro casas, en las esquinas (8 x 8 cada una).
     var esquinas = [
-      { fila: 1, columna: 1 },   // amarillo, arriba a la izquierda
-      { fila: 1, columna: 12 },  // azul, arriba a la derecha
-      { fila: 12, columna: 12 }, // rojo, abajo a la derecha
-      { fila: 12, columna: 1 }   // verde, abajo a la izquierda
+      { fila: 1, columna: 12 },  // amarillo, arriba a la derecha
+      { fila: 1, columna: 1 },   // azul, arriba a la izquierda
+      { fila: 12, columna: 1 },  // rojo, abajo a la izquierda
+      { fila: 12, columna: 12 }  // verde, abajo a la derecha
     ];
     Logica.COLORES.forEach(function (color, indice) {
       var casa = document.createElement('div');

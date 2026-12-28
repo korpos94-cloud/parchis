@@ -118,37 +118,44 @@
   // tablero aporta 17 casillas (subir por un lado, la punta
   // y bajar por el otro), y 17 x 4 = 68. Las casas ocupan
   // las esquinas (8 x 8) y el centro (3 x 3) es la meta.
-  // El orden de la lista es el sentido de avance (horario).
+  // El orden de la lista es el sentido de avance: contrario
+  // a las agujas del reloj, como en el parchís español
+  // (arriba se va hacia la izquierda, a la izquierda hacia
+  // abajo, abajo hacia la derecha y a la derecha hacia
+  // arriba). Las casas quedan amarillo arriba a la derecha,
+  // azul arriba a la izquierda, rojo abajo a la izquierda
+  // y verde abajo a la derecha, para que cada salida y cada
+  // pasillo caigan junto a su casa con este sentido.
   function construirRecorrido() {
     var lista = [];
     var i;
-    // Brazo de arriba: subir por la columna 8, punta, bajar
-    // por la columna 10.
-    for (i = 7; i >= 0; i--) lista.push({ fila: i, columna: 8 });
+    // Brazo de arriba: subir por la columna 10, punta,
+    // bajar por la columna 8.
+    for (i = 7; i >= 0; i--) lista.push({ fila: i, columna: 10 });
     lista.push({ fila: 0, columna: 9 });
-    for (i = 0; i <= 7; i++) lista.push({ fila: i, columna: 10 });
-    // Brazo de la derecha: fila 8 hacia fuera, punta, volver
-    // por la fila 10.
-    for (i = 11; i <= 18; i++) lista.push({ fila: 8, columna: i });
-    lista.push({ fila: 9, columna: 18 });
-    for (i = 18; i >= 11; i--) lista.push({ fila: 10, columna: i });
-    // Brazo de abajo: bajar por la columna 10, punta, subir
-    // por la columna 8.
-    for (i = 11; i <= 18; i++) lista.push({ fila: i, columna: 10 });
-    lista.push({ fila: 18, columna: 9 });
-    for (i = 18; i >= 11; i--) lista.push({ fila: i, columna: 8 });
-    // Brazo de la izquierda: fila 10 hacia fuera, punta,
-    // volver por la fila 8.
-    for (i = 7; i >= 0; i--) lista.push({ fila: 10, columna: i });
+    for (i = 0; i <= 7; i++) lista.push({ fila: i, columna: 8 });
+    // Brazo de la izquierda: fila 8 hacia fuera, punta,
+    // volver por la fila 10.
+    for (i = 7; i >= 0; i--) lista.push({ fila: 8, columna: i });
     lista.push({ fila: 9, columna: 0 });
-    for (i = 0; i <= 7; i++) lista.push({ fila: 8, columna: i });
+    for (i = 0; i <= 7; i++) lista.push({ fila: 10, columna: i });
+    // Brazo de abajo: bajar por la columna 8, punta, subir
+    // por la columna 10.
+    for (i = 11; i <= 18; i++) lista.push({ fila: i, columna: 8 });
+    lista.push({ fila: 18, columna: 9 });
+    for (i = 18; i >= 11; i--) lista.push({ fila: i, columna: 10 });
+    // Brazo de la derecha: fila 10 hacia fuera, punta,
+    // volver por la fila 8.
+    for (i = 11; i <= 18; i++) lista.push({ fila: 10, columna: i });
+    lista.push({ fila: 9, columna: 18 });
+    for (i = 18; i >= 11; i--) lista.push({ fila: 8, columna: i });
     return lista; // 68 posiciones, en orden de avance
   }
 
   var RECORRIDO = construirRecorrido();
 
   // La casilla 1 del tablero de cartón no es el principio de
-  // nuestra lista: está en el brazo izquierdo. Este desfase
+  // nuestra lista: está en el brazo derecho. Este desfase
   // hace que las salidas caigan donde deben (amarillo en la
   // 5 junto a su casa, etc.), verificado en las pruebas.
   var DESFASE = 58; // índice en RECORRIDO de la casilla 1
@@ -161,13 +168,13 @@
   // hacia el centro. Cada pasillo está en el brazo que la
   // ficha recorre justo antes de completar su vuelta.
   var PASILLOS = {
-    amarillo: [1, 2, 3, 4, 5, 6, 7].map(function (c) {
+    amarillo: [17, 16, 15, 14, 13, 12, 11].map(function (c) {
       return { fila: 9, columna: c };
     }),
     azul: [1, 2, 3, 4, 5, 6, 7].map(function (f) {
       return { fila: f, columna: 9 };
     }),
-    rojo: [17, 16, 15, 14, 13, 12, 11].map(function (c) {
+    rojo: [1, 2, 3, 4, 5, 6, 7].map(function (c) {
       return { fila: 9, columna: c };
     }),
     verde: [17, 16, 15, 14, 13, 12, 11].map(function (f) {
@@ -177,14 +184,14 @@
 
   // Huecos de cada casa: dónde espera cada ficha sin salir.
   var HUECOS_CASA = {
-    amarillo: [{ fila: 2, columna: 2 }, { fila: 2, columna: 5 },
-               { fila: 5, columna: 2 }, { fila: 5, columna: 5 }],
-    azul:     [{ fila: 2, columna: 13 }, { fila: 2, columna: 16 },
+    amarillo: [{ fila: 2, columna: 13 }, { fila: 2, columna: 16 },
                { fila: 5, columna: 13 }, { fila: 5, columna: 16 }],
-    rojo:     [{ fila: 13, columna: 13 }, { fila: 13, columna: 16 },
-               { fila: 16, columna: 13 }, { fila: 16, columna: 16 }],
-    verde:    [{ fila: 13, columna: 2 }, { fila: 13, columna: 5 },
-               { fila: 16, columna: 2 }, { fila: 16, columna: 5 }]
+    azul:     [{ fila: 2, columna: 2 }, { fila: 2, columna: 5 },
+               { fila: 5, columna: 2 }, { fila: 5, columna: 5 }],
+    rojo:     [{ fila: 13, columna: 2 }, { fila: 13, columna: 5 },
+               { fila: 16, columna: 2 }, { fila: 16, columna: 5 }],
+    verde:    [{ fila: 13, columna: 13 }, { fila: 13, columna: 16 },
+               { fila: 16, columna: 13 }, { fila: 16, columna: 16 }]
   };
 
   function colorDe(indiceColor) { return COLORES[indiceColor]; }
