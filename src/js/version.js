@@ -21,7 +21,7 @@
   'use strict';
 
   var VERSION = '0.8.0';
-  var CACHE_BUILD = 9;
+  var CACHE_BUILD = 10;
   globalThis.VERSION_JUEGO = VERSION;
   globalThis.CACHE_BUILD_JUEGO = CACHE_BUILD;
 
