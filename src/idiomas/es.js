@@ -29,6 +29,7 @@ window.IDIOMAS_JUEGO.es = {
   textos: {
     // Nombre e identidad del juego
     'juego.titulo': 'El parchís',
+    'version.etiqueta': 'Versión {numero}',
     'juego.subtitulo': 'El tablero clásico de 68 casillas y cuatro colores, con sus reglas completas: premio de {premioCaptura} al comer, barreras y tres seises. Tú eres el amarillo contra la máquina, o jugad en el mismo teléfono a 4 o 1 contra 1. Saca un {salirCon} para salir de casa y mete tus 4 fichas en la meta.',
     'juego.descripcion': 'El parchís clásico de 68 casillas y cuatro colores, con premio de {premioCaptura}, barreras y tres seises, contra la máquina o en local, gratis y sin conexión',
 

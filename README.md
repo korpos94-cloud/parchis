@@ -72,7 +72,7 @@ está listo para subir en cuanto exista su repositorio
   recalculados. Empezar una partida nueva sustituye la guardada,
   al terminar se borra sola, salir al menú no la borra y un
   guardado dañado o incompatible se descarta sin bloquear el
-  juego ni ofrecer continuar. Caché `parchis-cache-v6`.
+  juego ni ofrecer continuar. Caché la caché de `src/js/version.js`.
 - **Idiomas (2026-12-29)**: todos los textos viven en
   `src/idiomas/` (español completo; inglés, francés, rumano,
   portugués e italiano preparados y vacíos, con caída al
@@ -87,7 +87,7 @@ está listo para subir en cuanto exista su repositorio
   Petru quedan como hoy (sin obligación de salir ni de
   capturar, sin barreras en el pasillo) y apuntadas en la
   configuración. Los archivos de idiomas están en la lista
-  sin conexión de la caché (ahora `parchis-cache-v6`).
+  sin conexión de la caché (ahora la caché de `src/js/version.js`).
 - **Accesibilidad (adelanto del 2026-12-28)**: «Ayuda para
   daltonismo» en Ajustes, guardada y cambiable en mitad de
   partida (botón de Ajustes dentro de la partida, que vuelve a
@@ -170,7 +170,7 @@ está listo para subir en cuanto exista su repositorio
   jugar sin conexión. Ojo: el nombre del juego también está en
   manifest y service worker, porque el navegador los lee antes
   que el juego; y cada versión nueva debe subir el número de
-  caché (ahora `parchis-cache-v6`).
+  caché (ahora la caché de `src/js/version.js`).
 
 ## Probarlo en local
 
@@ -181,3 +181,13 @@ abriendo el archivo suelto), por ejemplo:
 
 y abrir `http://localhost:8000/` en el navegador. Las pruebas
 automáticas están en `../pruebas.mjs` (`node pruebas.mjs`).
+
+## Versión visible y memoria sin conexión
+
+En la esquina inferior derecha se ve en pequeño la versión
+que se está jugando, también con lector de
+pantalla («Versión» y su número). El número vive en un único sitio,
+`src/js/version.js`: de ahí salen el indicador y el nombre de
+la caché sin conexión. Para publicar cualquier arreglo
+futuro basta subir ese número; no hay que tocar el indicador
+ni la caché a mano.
